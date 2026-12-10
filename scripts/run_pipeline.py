@@ -1,24 +1,27 @@
 """
 Run the whole pipeline, in order, with one command.
 
-    ingest -> transform -> kpis -> segments  [-> notebooks]  [-> database]
+    ingest -> transform -> kpis -> segments -> dashboard  [-> notebooks]  [-> database]  [-> checks]
 
-    1. ingest      scripts/ingest.py     download weekly DOE bulletins (PDF) to data/raw/
-    2. transform   scripts/transform.py  parse the PDFs into data/processed/ncr_fuel_prices.csv
-    3. kpis        scripts/kpis.py       compute the five KPIs into output/kpis/
-    4. segments    scripts/segments.py   build the segment tables into output/segments/
-    5. notebooks   (optional)            re-execute both notebooks so charts and tables are fresh
-    6. database    (optional)            load the CSV into Supabase and run the SQL questions
+    1. ingest      scripts/ingest.py           download weekly DOE bulletins (PDF) to data/raw/
+    2. transform   scripts/transform.py        parse the PDFs into data/processed/ncr_fuel_prices.csv
+    3. kpis        scripts/kpis.py             compute the five KPIs into output/kpis/
+    4. segments    scripts/segments.py         build the segment tables into output/segments/
+    5. dashboard   scripts/build_dashboard.py  generate dashboard/index.html from the tables
+    6. notebooks   (optional)                  re-execute both notebooks so charts and tables are fresh
+    7. database    (optional)                  load the CSV into Supabase and run the SQL questions
+    8. checks      (optional)                  scripts/check_repo.py: links, files, notebooks, dashboard freshness
 
-By default only steps 1-4 run, so a reviewer needs no database credentials and no
+By default only steps 1-5 run, so a reviewer needs no database credentials and no
 Jupyter kernel. Each step is a separate script, so any step can also be run alone.
 The pipeline stops at the first failing step and exits with a non-zero code.
 
 Examples
-    python scripts/run_pipeline.py                      # steps 1-4 (needs internet for step 1)
+    python scripts/run_pipeline.py                      # steps 1-5 (needs internet for step 1)
     python scripts/run_pipeline.py --skip-ingest        # reuse the PDFs already in data/raw/
-    python scripts/run_pipeline.py --skip-ingest --skip-transform   # only recompute KPIs and segments
+    python scripts/run_pipeline.py --skip-ingest --skip-transform   # only recompute KPIs, segments, dashboard
     python scripts/run_pipeline.py --with-notebooks     # also refresh the notebooks
+    python scripts/run_pipeline.py --with-checks        # also run the repository QA checks
     python scripts/run_pipeline.py --with-db            # also load Supabase (needs .env)
 """
 
@@ -66,6 +69,7 @@ def build_steps(args):
         steps.append(("transform", lambda: run(script("transform.py")), check_processed))
     steps.append(("kpis", lambda: (check_processed() and 1) or run(script("kpis.py")), None))
     steps.append(("segments", lambda: run(script("segments.py")), None))
+    steps.append(("dashboard", lambda: run(script("build_dashboard.py")), None))
     if args.with_notebooks:
         def notebooks():
             for nb in NOTEBOOKS:
@@ -79,6 +83,8 @@ def build_steps(args):
     if args.with_db:
         steps.append(("load_db", lambda: run(script("load_to_supabase.py")), None))
         steps.append(("sql", lambda: run(script("run_sql_questions.py")), None))
+    if args.with_checks:
+        steps.append(("checks", lambda: run(script("check_repo.py")), None))
     return steps
 
 
@@ -88,6 +94,7 @@ def main():
     parser.add_argument("--skip-transform", action="store_true", help="reuse the existing processed CSV")
     parser.add_argument("--with-notebooks", action="store_true", help="also re-execute the notebooks")
     parser.add_argument("--with-db", action="store_true", help="also load Supabase and run the SQL questions (needs .env)")
+    parser.add_argument("--with-checks", action="store_true", help="also run the repository QA checks (scripts/check_repo.py)")
     args = parser.parse_args()
 
     results = []
@@ -116,7 +123,7 @@ def main():
         print(f"  {name:<10} {status:<7} {elapsed:6.1f}s")
     if failed:
         raise SystemExit(1)
-    print("\nDone. KPIs are in output/kpis/, segments in output/segments/.")
+    print("\nDone. KPIs are in output/kpis/, segments in output/segments/, dashboard in dashboard/index.html.")
 
 
 if __name__ == "__main__":

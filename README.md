@@ -1,6 +1,8 @@
 # Philippine Fuel Price Data Pipeline
 
-An end-to-end data engineering project that turns the Department of Energy's weekly Metro Manila fuel price bulletins (PDFs) into a clean dataset, a small set of KPIs, and plain-language insights.
+An end-to-end data engineering project that turns the Department of Energy's weekly Metro Manila fuel price bulletins (PDFs) into a clean dataset, a small set of KPIs, and an interactive public dashboard.
+
+**Live dashboard:** https://credough.github.io/dep-data-engineering-open-track-aaron-celindro/
 
 **The question:** How have Philippine retail fuel prices (gasoline, diesel, kerosene) changed over time, and how do they vary by region and fuel type?
 
@@ -10,10 +12,12 @@ An end-to-end data engineering project that turns the Department of Energy's wee
 
 ## Contents
 
+- [Problem and audience](#problem-and-audience)
 - [Quick start](#quick-start)
 - [How the pipeline works](#how-the-pipeline-works)
 - [Repository layout](#repository-layout)
 - [Key findings](#key-findings)
+- [Dashboard](#dashboard)
 - [Data source](#data-source)
 - [Data processing](#data-processing)
 - [Schema plan](#schema-plan)
@@ -21,6 +25,12 @@ An end-to-end data engineering project that turns the Department of Energy's wee
 - [KPIs](#kpis)
 - [Analysis and insights](#analysis-and-insights)
 - [Limitations and next steps](#limitations-and-next-steps)
+
+## Problem and audience
+
+The DOE publishes fuel prices every week, but only as PDF bulletins, so there is no clean, queryable history to learn from. This project builds that history and uses it to answer: how far did prices move, which fuels were hit hardest, and does it matter where you buy or who you buy from?
+
+**Audience:** consumers and journalists first (plain-language outputs, a one-page brief, a dashboard), researchers second, and technical reviewers (recruiters, hiring managers, data engineers) who want to see real-world pipeline engineering.
 
 ## Quick start
 
@@ -37,15 +47,17 @@ pip install -r requirements.txt
 python scripts/run_pipeline.py --skip-ingest
 ```
 
-That last command works **offline and without any credentials**: the downloaded bulletins are already in `data/raw/`, so it re-parses them and rebuilds the dataset, KPIs and segment tables. Then open the notebooks in `notebooks/` to see the charts.
+That last command works **offline and without any credentials**: the downloaded bulletins are already in `data/raw/`, so it re-parses them and rebuilds the dataset, KPIs, segment tables and dashboard. Then open `dashboard/index.html` in a browser, or the notebooks in `notebooks/`.
 
 | Command | What it does |
 |---|---|
-| `python scripts/run_pipeline.py` | Full run: download bulletins, parse, KPIs, segments (a few minutes, needs internet) |
+| `python scripts/run_pipeline.py` | Full run: download bulletins, parse, KPIs, segments, dashboard (a few minutes, needs internet) |
 | `python scripts/run_pipeline.py --skip-ingest` | Reuse the PDFs already in `data/raw/` |
-| `python scripts/run_pipeline.py --skip-ingest --skip-transform` | Only recompute KPIs and segments |
+| `python scripts/run_pipeline.py --skip-ingest --skip-transform` | Only recompute KPIs, segments and the dashboard |
 | `python scripts/run_pipeline.py --with-notebooks` | Also re-execute both notebooks |
+| `python scripts/run_pipeline.py --with-checks` | Also run the repository QA checks |
 | `python scripts/run_pipeline.py --with-db` | Also load Supabase and run the SQL questions (needs a `.env`, see below) |
+| `python scripts/check_repo.py --online` | QA the repo and the live dashboard URL |
 
 The pipeline stops at the first failing step with a clear message and a non-zero exit code. Running it twice produces identical output files.
 
@@ -59,14 +71,16 @@ DOE bulletins (PDF)          data/raw/
        v
 parsed, validated table      data/processed/ncr_fuel_prices.csv
        |  scripts/transform.py
-       +--> scripts/kpis.py      --> output/kpis/       5 KPIs
-       +--> scripts/segments.py  --> output/segments/   4 segment comparisons
+       +--> scripts/kpis.py       --> output/kpis/       5 KPIs
+       +--> scripts/segments.py   --> output/segments/   4 segment comparisons
+       |             |
+       |             +--> scripts/build_dashboard.py --> dashboard/index.html --> GitHub Pages
        +--> scripts/load_to_supabase.py --> Supabase --> sql/business_questions.sql   (optional)
                                     |
                       notebooks/ read the saved tables and draw output/figures/
 ```
 
-Each step is its own script that reads files and writes files, so any step can be run, tested or replaced alone. The notebooks only read saved outputs, so the pipeline and the notebooks cannot disagree.
+Each step is its own script that reads files and writes files, so any step can be run, tested or replaced alone. The notebooks and the dashboard only read saved outputs, so the pipeline, the notebooks and the dashboard cannot disagree.
 
 ## Repository layout
 
@@ -81,6 +95,9 @@ Each step is its own script that reads files and writes files, so any step can b
 │   ├── transform.py               2. parse the PDFs into the clean dataset
 │   ├── kpis.py                    3. compute the five KPIs
 │   ├── segments.py                4. build the segment comparison tables
+│   ├── build_dashboard.py         5. generate dashboard/index.html
+│   ├── check_repo.py              QA: links, files, notebooks, dashboard freshness
+│   ├── templates/dashboard.html   the dashboard layout and JavaScript
 │   ├── load_to_supabase.py        (optional) load the CSV into Postgres
 │   └── run_sql_questions.py       (optional) run sql/business_questions.sql
 ├── sql/business_questions.sql     SQL answering the project's business questions
@@ -91,10 +108,14 @@ Each step is its own script that reads files and writes files, so any step can b
 │   ├── figures/                   all charts (PNG)
 │   ├── kpis/                      KPI tables (CSV)
 │   └── segments/                  segment tables (CSV)
+├── dashboard/
+│   ├── index.html                 the generated dashboard (published to GitHub Pages)
+│   └── vendor/                    vendored Plotly library and its license
 ├── docs/
 │   ├── KPI_DEFINITIONS.md         what each KPI means and how it is calculated
+│   ├── DASHBOARD_PLAN.md          the dashboard wireframe and design decisions
+│   ├── DEMO_SCRIPT.md             an 8-minute walkthrough and likely questions
 │   └── stakeholder_brief.pdf      one-page plain-language summary
-├── dashboard/                     placeholder for the deployed dashboard
 ├── .github/workflows/pages.yml    GitHub Pages deployment workflow
 ├── .env.example                   template for the optional database connection
 └── requirements.txt
@@ -110,6 +131,30 @@ Each step is its own script that reads files and writes files, so any step can b
 | Do cities differ? | Only slightly: -3.2% (Marikina) to +2.5% (Pasay) against the same-week NCR average, and the pattern is similar before and during the shock. |
 | Do brands differ? | More than cities, and most on premium gasoline. Shell is about +6% above the market and Flying V about -6%. Shell averages ₱7.45 per liter above independent stations for the same fuel, city and week (95% interval ₱7.11 to ₱7.77). |
 | Do brand gaps grow when prices rise? | In percent they shrink; in pesos they barely move. They behave like roughly fixed peso amounts. |
+
+## Dashboard
+
+**Live at https://credough.github.io/dep-data-engineering-open-track-aaron-celindro/**
+
+A single page with four sections, planned in [`docs/DASHBOARD_PLAN.md`](docs/DASHBOARD_PLAN.md):
+
+1. **Overview:** pick a fuel and see its latest price, how far it sits above the pre-shock baseline, and its latest weekly change, plus a table of all fuels.
+2. **Trends:** prices over time (as ₱ per liter or % above baseline) and the change between bulletins, with missing weeks flagged.
+3. **Segments:** brands (percent or pesos per liter, calm vs shock weeks), cities, and a fuel-by-month heatmap.
+4. **Takeaways:** four findings in plain language, the limitations, and links to the brief and notebooks.
+
+**How it is built.** `scripts/build_dashboard.py` reads the KPI and segment CSVs and writes one self-contained `dashboard/index.html` with the data embedded, so it needs no server and no database. Even the headline sentences are computed from the tables, so the page cannot drift from the KPIs. The charting library (Plotly, MIT license) is committed in `dashboard/vendor/` instead of loaded from a CDN, so the deployed page makes no third-party requests and also works offline.
+
+**How it is deployed.** `.github/workflows/pages.yml` publishes the `dashboard/` folder to GitHub Pages whenever a change to it reaches `main`. It can also be re-run by hand from the repository's Actions tab.
+
+**Rebuild and check locally**
+
+```bash
+python scripts/build_dashboard.py          # regenerate dashboard/index.html, then open it in a browser
+python scripts/check_repo.py --online      # check files, links, notebooks, and the live URL
+```
+
+A walkthrough for presenting the project is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 ## Data source
 
@@ -178,7 +223,7 @@ Five KPIs trace back to the question. Full definitions, formulas and caveats are
 | 4 | City premium vs the same-week, same-fuel NCR average | `output/kpis/kpi_city_premium.csv` |
 | 5 | Brand premium vs the same-city, same-week, same-fuel average | `output/kpis/kpi_brand_premium.csv` |
 
-`output/kpis/kpi_scorecard.csv` holds a latest-and-peak snapshot per fuel, ready for a dashboard.
+`output/kpis/kpi_scorecard.csv` holds a latest-and-peak snapshot per fuel, and feeds the dashboard's headline cards.
 
 ## Analysis and insights
 
@@ -192,12 +237,12 @@ Both notebooks read saved files only, and have their outputs embedded, so they r
 
 **Limitations**
 - NCR cities only, so "region" in the question means NCR city.
-- Nine weekly bulletins are missing, so some "week-over-week" changes span two or three weeks (flagged in the KPI table).
+- Nine weekly bulletins are missing, so some "week-over-week" changes span two or three weeks (flagged in the KPI table and on the dashboard).
 - Prices are midpoints of DOE-reported ranges, not individual pump prices.
 - The analysis describes what changed, not why. News coverage linked the March 2026 surge to the Middle East conflict, but nothing here tests causes.
 - No forecasting: with 48 bulletins and a structural break in March 2026, a model would have little to learn from, and the question is descriptive.
 
 **Next steps**
-- Deploy a dashboard from `output/kpis/` and `output/segments/` to GitHub Pages (`dashboard/`).
 - Ingest regional bulletins to answer the "by region" part of the question for the whole country.
+- Run the pipeline weekly on a schedule (for example a GitHub Actions cron job that commits new bulletins).
 - Add fair, window-function versions of SQL questions 2 and 3.
