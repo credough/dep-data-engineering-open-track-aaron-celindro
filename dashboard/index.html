@@ -1,103 +1,451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My DEP Project</title>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 860px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-      color: #1a1a1a;
-      line-height: 1.6;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philippine Fuel Prices: Metro Manila Dashboard</title>
+<meta name="description" content="Weekly Metro Manila fuel prices from the DOE: how far prices jumped in 2026, which fuels were hit hardest, and how cities and brands compare.">
+<link rel="icon" href="data:,">
+<!-- GENERATED FILE: edit scripts/templates/dashboard.html, then run `python scripts/build_dashboard.py`. -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f8fa; --card: #ffffff; --text: #1c2430; --muted: #5b6675; --border: #dfe4ea;
+    --accent: #1f3a5f; --up: #b83a3f; --down: #1f7a5c; --grid: #e6eaf0;
+    --shock: rgba(221, 150, 80, 0.17); --seg: #e9edf2; --seg-on: #1f3a5f; --seg-on-text: #ffffff;
+    --heat-mid: #f4f4f4; --link: #1d5fa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1319; --card: #161d26; --text: #e7ecf2; --muted: #9ca8b7; --border: #26303c;
+      --accent: #9cc0f0; --up: #ef7f84; --down: #5fcf9f; --grid: #232d38;
+      --shock: rgba(221, 150, 80, 0.15); --seg: #1d2630; --seg-on: #9cc0f0; --seg-on-text: #0e1319;
+      --heat-mid: #232d38; --link: #8fbcf0;
     }
-    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    .subtitle { color: #555; margin-bottom: 2rem; }
-    section { margin-bottom: 2.5rem; }
-    h2 { font-size: 1.2rem; border-bottom: 2px solid #e5e5e5; padding-bottom: 0.4rem; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    .kpi-card {
-      background: #f5f5f5;
-      border-radius: 8px;
-      padding: 1rem;
-      text-align: center;
-    }
-    .kpi-value { font-size: 1.8rem; font-weight: 700; }
-    .kpi-label { font-size: 0.85rem; color: #666; margin-top: 0.25rem; }
-    .chart-placeholder {
-      background: #f0f0f0;
-      border-radius: 8px;
-      height: 240px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #999;
-      font-size: 0.9rem;
-      margin-top: 1rem;
-    }
-    footer { font-size: 0.8rem; color: #999; margin-top: 3rem; }
-  </style>
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--link); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 8px 12px; z-index: 10; }
+  .skip:focus { left: 8px; top: 8px; }
+
+  .hero { border-bottom: 1px solid var(--border); background: var(--card); padding: 30px 0 0; }
+  .eyebrow { margin: 0 0 4px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; color: var(--accent); }
+  .lede { margin: 0 0 14px; font-size: 1.05rem; color: var(--muted); max-width: 46rem; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 16px; }
+  .chips li { font-size: .82rem; background: var(--seg); border-radius: 999px; padding: 4px 12px; }
+  .nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: -1px; }
+  .nav a { text-decoration: none; color: var(--muted); padding: 10px 14px; border-bottom: 3px solid transparent; font-size: .92rem; }
+  .nav a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+  section { padding-top: 34px; }
+  h2 { margin: 0 0 4px; font-size: 1.35rem; color: var(--accent); }
+  .section-lede { margin: 0 0 16px; color: var(--muted); max-width: 46rem; }
+  h3 { margin: 0; font-size: 1.02rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .stack { display: grid; gap: 16px; }
+
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--seg); padding: 4px; border-radius: 10px; }
+  .seg button { border: 0; background: transparent; color: var(--text); padding: 7px 12px; border-radius: 7px;
+                font: inherit; font-size: .88rem; cursor: pointer; }
+  .seg button:hover { background: rgba(127, 127, 127, .15); }
+  .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-text); font-weight: 600; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  .control-label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 16px 0; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .kpi-label { font-size: .85rem; color: var(--muted); }
+  .kpi-value { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: .82rem; color: var(--muted); }
+  .up { color: var(--up); } .down { color: var(--down); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  tr.on td { background: var(--seg); }
+  button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--text); cursor: pointer; font-weight: 600; }
+  button.link:hover { text-decoration: underline; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+
+  .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .chart { width: 100%; height: 380px; }
+  .chart.tall { height: 470px; } .chart.city { height: 420px; } .chart.heat { height: 400px; }
+  .note { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+  .chart-error { padding: 40px 10px; text-align: center; color: var(--muted); }
+
+  .takeaways { margin: 0; padding-left: 1.2rem; }
+  .takeaways li { margin-bottom: 10px; }
+  .limits { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem; }
+  .limits li { margin-bottom: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 0; margin: 0; list-style: none; }
+  footer { margin: 44px 0 30px; padding-top: 16px; border-top: 1px solid var(--border); font-size: .82rem; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .chart { height: 340px; } .chart.tall { height: 440px; } .chart.city { height: 400px; } .chart.heat { height: 380px; }
+    .card { padding: 14px; }
+    .kpi-value { font-size: 1.7rem; }
+  }
+</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-  <h1><!-- Replace: Your Project Title --></h1>
-  <p class="subtitle"><!-- Replace: One-sentence description of what this project measures or predicts --></p>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Data Engineering Open Track project</p>
+    <h1>Philippine Fuel Prices</h1>
+    <p class="lede">How have Metro Manila pump prices changed, and how do they vary by fuel, city and brand? Built from weekly Department of Energy price bulletins.</p>
+    <ul class="chips" id="chips"></ul>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#trends">Trends</a><a href="#segments">Segments</a><a href="#takeaways">Takeaways</a>
+    </nav>
+  </div>
+</header>
 
-  <section>
-    <h2>Key Numbers</h2>
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 1 label --></div>
+<main id="main" class="wrap">
+  <noscript><p class="card">This dashboard needs JavaScript. The same findings are in the repository README and in the one-page stakeholder brief.</p></noscript>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="section-lede">Choose a fuel to update the numbers and the charts below.</p>
+    <span class="control-label" id="fuel-label">Fuel type</span>
+    <div class="seg" id="fuel-seg" role="group" aria-labelledby="fuel-label"></div>
+    <div class="kpis" id="kpis" aria-live="polite">
+      <div class="kpi"><div class="kpi-label" id="k1-label"></div><div class="kpi-value" id="k1-value"></div><div class="kpi-sub" id="k1-sub"></div></div>
+      <div class="kpi"><div class="kpi-label" id="k2-label"></div><div class="kpi-value" id="k2-value"></div><div class="kpi-sub" id="k2-sub"></div></div>
+      <div class="kpi"><div class="kpi-label" id="k3-label"></div><div class="kpi-value" id="k3-value"></div><div class="kpi-sub" id="k3-sub"></div></div>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <caption>All fuels at a glance (select a row to focus on that fuel)</caption>
+        <thead><tr><th scope="col">Fuel</th><th scope="col">Pre-shock baseline</th><th scope="col">Latest</th><th scope="col">Latest vs baseline</th><th scope="col">Peak</th><th scope="col">Peak vs baseline</th><th scope="col">Peak date</th></tr></thead>
+        <tbody id="score-body"></tbody>
+      </table>
+    </div>
+    <p class="note">NCR average of brand-reported price midpoints across the 9 cities present in every bulletin, in pesos per liter. The baseline is the average of the <span id="baseline-n"></span> bulletins before the shock (<span id="baseline-range"></span>).</p>
+  </section>
+
+  <section id="trends">
+    <h2>Trends</h2>
+    <p class="section-lede">Prices were flat for months, then jumped. These charts show how far, how fast, and how it unwound.</p>
+    <div class="stack">
+      <div class="card">
+        <div class="chart-head">
+          <h3>How have prices moved over time?</h3>
+          <div class="seg" id="trend-seg" role="group" aria-label="Trend measure">
+            <button type="button" data-value="price" aria-pressed="true">Price (₱ per liter)</button>
+            <button type="button" data-value="pct" aria-pressed="false">% above baseline</button>
+          </div>
+        </div>
+        <div class="chart" id="chart-trend" role="img" aria-label="Line chart of NCR fuel prices over time for every fuel type"></div>
+        <p class="note">Each dot is one DOE bulletin; weeks with no bulletin are skipped, so lines connect across gaps. The selected fuel is drawn thicker. Click a legend item to hide or show a fuel.</p>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 2 label --></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 3 label --></div>
+      <div class="card">
+        <div class="chart-head"><h3 id="change-title">How fast is the price changing?</h3></div>
+        <div class="chart" id="chart-change" role="img" aria-label="Bar chart of the percent change in price between bulletins for the selected fuel"></div>
+        <p class="note">Change versus the previous published bulletin. Blue bars compare with the bulletin exactly 7 days earlier; orange bars span missing bulletins and cover 2 to 3 weeks, so they are not one-week moves.</p>
       </div>
     </div>
   </section>
 
-  <section>
-    <h2><!-- Replace: Chart or Analysis Title --></h2>
-    <!--
-      Replace this placeholder with an actual chart.
-      Options:
-        - <img> tag pointing to a saved chart in output/figures/
-        - Inline Chart.js or Plotly script
-        - A table of results
-    -->
-    <div class="chart-placeholder">[ Replace with your chart or table ]</div>
+  <section id="segments">
+    <h2>Segments</h2>
+    <p class="section-lede">Brands, cities and fuels, always compared with a same-week, same-fuel market average so nobody is penalised for being measured in a pricier week.</p>
+    <div class="stack">
+      <div class="card">
+        <div class="chart-head">
+          <h3>Which brands price above or below the market?</h3>
+          <div class="seg" id="brand-seg" role="group" aria-label="Brand gap measure">
+            <button type="button" data-value="pct" aria-pressed="true">Percent</button>
+            <button type="button" data-value="php" aria-pressed="false">Pesos per liter</button>
+          </div>
+        </div>
+        <div class="chart tall" id="chart-brand" role="img" aria-label="Bar chart comparing each brand's price with the market average in calm and shock weeks"></div>
+        <p class="note" id="brand-note"></p>
+      </div>
+      <div class="card">
+        <div class="chart-head"><h3>Do cities differ?</h3></div>
+        <div class="seg" id="city-seg" role="group" aria-label="City comparison window" style="margin-bottom:8px"></div>
+        <div class="chart city" id="chart-city" role="img" aria-label="Bar chart of each city's price premium against the NCR average"></div>
+        <p class="note" id="city-note"></p>
+      </div>
+      <div class="card">
+        <div class="chart-head"><h3>Which fuels were hit hardest, month by month?</h3></div>
+        <div class="chart heat" id="chart-heat" role="img" aria-label="Heatmap of the average percent above baseline by fuel and month"></div>
+        <p class="note">Monthly average of the NCR % above baseline. n is the number of bulletins in the month; March mixes one pre-shock and three shock bulletins, and August has one bulletin.</p>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>Key Findings</h2>
-    <ul>
-      <li><!-- Finding 1 --></li>
-      <li><!-- Finding 2 --></li>
-      <li><!-- Finding 3 --></li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Data Source</h2>
-    <p><!-- Describe your data source: name, URL, date range, format --></p>
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <div class="stack">
+      <div class="card"><ul class="takeaways" id="takeaway-list"></ul></div>
+      <div class="card">
+        <h3 style="margin-bottom:8px">What this does not tell you</h3>
+        <ul class="limits" id="limit-list"></ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px">Go deeper</h3>
+        <ul class="links" id="link-list"></ul>
+      </div>
+    </div>
   </section>
 
   <footer>
-    Built by <!-- Your Name --> &middot; DEP Data Engineering Open Track 2026 &middot;
-    <a href="https://github.com/<!-- your-username/your-repo -->">GitHub Repo</a>
+    Built by Aaron Celindro &middot; DEP Data Engineering Open Track 2026 &middot;
+    Data: DOE NCR Price Monitoring bulletins &middot; <a id="repo-link" href="#">GitHub repo</a>
+    <br>Generated from the pipeline's KPI tables; <span id="footer-range"></span>.
   </footer>
+</main>
 
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script id="dashboard-data" type="application/json">{"meta":{"title":"Philippine Fuel Prices: Metro Manila Dashboard","first_bulletin":"2025-07-08","latest_bulletin":"2026-08-04","n_bulletins":48,"n_missing":9,"shock_first_bulletin":"2026-03-17","baseline_from":"2026-01-13","baseline_to":"2026-03-03","baseline_bulletins":8,"repo_url":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro","market_price_calm":58.882,"market_price_shock":89.348},"fuels":["Diesel","Diesel Plus","Kerosene","RON 91","RON 95","RON 97","RON 100"],"weekly":[{"date":"2025-07-08","fuel":"Diesel","price":55.85,"vs_baseline":-1.367,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"Diesel","price":56.502,"vs_baseline":-0.215,"change":1.168,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"Diesel","price":56.946,"vs_baseline":0.57,"change":0.786,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"Diesel","price":57.252,"vs_baseline":1.109,"change":0.536,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"Diesel","price":58.009,"vs_baseline":2.447,"change":1.323,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"Diesel","price":56.313,"vs_baseline":-0.549,"change":-2.924,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"Diesel","price":54.856,"vs_baseline":-3.121,"change":-2.586,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"Diesel","price":56.096,"vs_baseline":-0.932,"change":2.26,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"Diesel","price":55.983,"vs_baseline":-1.132,"change":-0.202,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"Diesel","price":56.626,"vs_baseline":0.004,"change":1.148,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"Diesel","price":57.03,"vs_baseline":0.717,"change":0.713,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"Diesel","price":56.594,"vs_baseline":-0.052,"change":-0.764,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"Diesel","price":57.072,"vs_baseline":0.791,"change":0.844,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"Diesel","price":60.048,"vs_baseline":6.048,"change":5.215,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"Diesel","price":60.204,"vs_baseline":6.322,"change":0.259,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"Diesel","price":57.151,"vs_baseline":0.931,"change":-5.07,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"Diesel","price":56.578,"vs_baseline":-0.08,"change":-1.002,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"Diesel","price":55.994,"vs_baseline":-1.111,"change":-1.032,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"Diesel","price":54.652,"vs_baseline":-3.481,"change":-2.397,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"Diesel","price":54.876,"vs_baseline":-3.086,"change":0.41,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"Diesel","price":54.688,"vs_baseline":-3.418,"change":-0.343,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"Diesel","price":54.477,"vs_baseline":-3.791,"change":-0.386,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"Diesel","price":55.623,"vs_baseline":-1.768,"change":2.103,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"Diesel","price":56.149,"vs_baseline":-0.839,"change":0.946,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"Diesel","price":57.265,"vs_baseline":1.132,"change":1.988,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"Diesel","price":57.168,"vs_baseline":0.961,"change":-0.17,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"Diesel","price":57.0,"vs_baseline":0.664,"change":-0.294,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"Diesel","price":57.195,"vs_baseline":1.009,"change":0.343,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"Diesel","price":58.114,"vs_baseline":2.632,"change":1.606,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"Diesel","price":104.783,"vs_baseline":85.051,"change":80.307,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"Diesel","price":121.108,"vs_baseline":113.883,"change":15.58,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"Diesel","price":131.844,"vs_baseline":132.843,"change":8.865,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"Diesel","price":148.249,"vs_baseline":161.815,"change":12.443,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"Diesel","price":124.292,"vs_baseline":119.506,"change":-16.16,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"Diesel","price":99.742,"vs_baseline":76.15,"change":-19.752,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"Diesel","price":86.774,"vs_baseline":53.246,"change":-13.002,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"Diesel","price":87.593,"vs_baseline":54.694,"change":0.945,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"Diesel","price":78.298,"vs_baseline":38.277,"change":-10.612,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"Diesel","price":82.253,"vs_baseline":45.263,"change":5.052,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"Diesel","price":84.115,"vs_baseline":48.551,"change":2.264,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"Diesel","price":81.546,"vs_baseline":44.014,"change":-3.054,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"Diesel","price":78.075,"vs_baseline":37.884,"change":-4.257,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"Diesel","price":69.215,"vs_baseline":22.236,"change":-11.348,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"Diesel","price":72.539,"vs_baseline":28.107,"change":4.803,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"Diesel","price":76.439,"vs_baseline":34.995,"change":5.377,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"Diesel","price":85.815,"vs_baseline":51.553,"change":12.266,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"Diesel","price":92.63,"vs_baseline":63.589,"change":7.941,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"Diesel","price":90.849,"vs_baseline":60.443,"change":-1.923,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"Diesel Plus","price":62.038,"vs_baseline":-2.753,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"Diesel Plus","price":63.145,"vs_baseline":-1.017,"change":1.786,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"Diesel Plus","price":63.676,"vs_baseline":-0.184,"change":0.841,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"Diesel Plus","price":64.322,"vs_baseline":0.828,"change":1.014,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"Diesel Plus","price":64.914,"vs_baseline":1.757,"change":0.921,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"Diesel Plus","price":62.962,"vs_baseline":-1.303,"change":-3.007,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"Diesel Plus","price":61.78,"vs_baseline":-3.157,"change":-1.878,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"Diesel Plus","price":62.4,"vs_baseline":-2.186,"change":1.003,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"Diesel Plus","price":62.355,"vs_baseline":-2.256,"change":-0.072,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"Diesel Plus","price":63.199,"vs_baseline":-0.932,"change":1.355,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"Diesel Plus","price":63.942,"vs_baseline":0.233,"change":1.175,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"Diesel Plus","price":63.644,"vs_baseline":-0.235,"change":-0.466,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"Diesel Plus","price":63.98,"vs_baseline":0.292,"change":0.528,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"Diesel Plus","price":67.323,"vs_baseline":5.531,"change":5.224,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"Diesel Plus","price":67.27,"vs_baseline":5.448,"change":-0.079,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"Diesel Plus","price":64.231,"vs_baseline":0.686,"change":-4.516,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"Diesel Plus","price":63.715,"vs_baseline":-0.124,"change":-0.804,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"Diesel Plus","price":62.762,"vs_baseline":-1.617,"change":-1.495,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"Diesel Plus","price":61.358,"vs_baseline":-3.819,"change":-2.238,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"Diesel Plus","price":61.639,"vs_baseline":-3.378,"change":0.459,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"Diesel Plus","price":61.542,"vs_baseline":-3.531,"change":-0.158,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"Diesel Plus","price":61.162,"vs_baseline":-4.125,"change":-0.616,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"Diesel Plus","price":62.357,"vs_baseline":-2.252,"change":1.954,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"Diesel Plus","price":63.406,"vs_baseline":-0.608,"change":1.682,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"Diesel Plus","price":64.51,"vs_baseline":1.122,"change":1.741,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"Diesel Plus","price":64.574,"vs_baseline":1.223,"change":0.1,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"Diesel Plus","price":64.663,"vs_baseline":1.363,"change":0.139,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"Diesel Plus","price":64.398,"vs_baseline":0.946,"change":-0.411,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"Diesel Plus","price":65.281,"vs_baseline":2.332,"change":1.372,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"Diesel Plus","price":111.435,"vs_baseline":74.68,"change":70.7,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"Diesel Plus","price":129.188,"vs_baseline":102.508,"change":15.931,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"Diesel Plus","price":139.214,"vs_baseline":118.225,"change":7.761,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"Diesel Plus","price":156.478,"vs_baseline":145.287,"change":12.401,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"Diesel Plus","price":133.869,"vs_baseline":109.846,"change":-14.448,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"Diesel Plus","price":105.428,"vs_baseline":65.263,"change":-21.246,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"Diesel Plus","price":92.126,"vs_baseline":44.412,"change":-12.617,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"Diesel Plus","price":93.507,"vs_baseline":46.577,"change":1.5,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"Diesel Plus","price":84.287,"vs_baseline":32.124,"change":-9.861,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"Diesel Plus","price":87.375,"vs_baseline":36.964,"change":3.664,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"Diesel Plus","price":89.475,"vs_baseline":40.257,"change":2.404,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"Diesel Plus","price":86.125,"vs_baseline":35.005,"change":-3.745,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"Diesel Plus","price":83.41,"vs_baseline":30.749,"change":-3.152,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"Diesel Plus","price":73.738,"vs_baseline":15.588,"change":-11.595,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"Diesel Plus","price":77.915,"vs_baseline":22.136,"change":5.664,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"Diesel Plus","price":81.601,"vs_baseline":27.913,"change":4.73,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"Diesel Plus","price":92.065,"vs_baseline":44.316,"change":12.824,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"Diesel Plus","price":98.264,"vs_baseline":54.034,"change":6.734,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"Diesel Plus","price":96.204,"vs_baseline":50.804,"change":-2.097,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"Kerosene","price":74.455,"vs_baseline":-10.65,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"Kerosene","price":75.016,"vs_baseline":-9.976,"change":0.754,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"Kerosene","price":75.084,"vs_baseline":-9.895,"change":0.09,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"Kerosene","price":75.444,"vs_baseline":-9.462,"change":0.48,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"Kerosene","price":76.324,"vs_baseline":-8.406,"change":1.166,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"Kerosene","price":75.181,"vs_baseline":-9.778,"change":-1.498,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"Kerosene","price":74.401,"vs_baseline":-10.715,"change":-1.038,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"Kerosene","price":75.959,"vs_baseline":-8.845,"change":2.095,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"Kerosene","price":75.5,"vs_baseline":-9.396,"change":-0.604,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"Kerosene","price":77.707,"vs_baseline":-6.747,"change":2.923,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"Kerosene","price":78.037,"vs_baseline":-6.351,"change":0.425,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"Kerosene","price":78.031,"vs_baseline":-6.358,"change":-0.008,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"Kerosene","price":79.472,"vs_baseline":-4.628,"change":1.847,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"Kerosene","price":81.23,"vs_baseline":-2.519,"change":2.211,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"Kerosene","price":83.799,"vs_baseline":0.563,"change":3.162,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"Kerosene","price":80.509,"vs_baseline":-3.384,"change":-3.925,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"Kerosene","price":80.709,"vs_baseline":-3.144,"change":0.248,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"Kerosene","price":80.491,"vs_baseline":-3.406,"change":-0.271,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"Kerosene","price":78.874,"vs_baseline":-5.346,"change":-2.008,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"Kerosene","price":79.503,"vs_baseline":-4.592,"change":0.797,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"Kerosene","price":79.432,"vs_baseline":-4.676,"change":-0.089,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"Kerosene","price":79.708,"vs_baseline":-4.346,"change":0.346,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"Kerosene","price":81.03,"vs_baseline":-2.759,"change":1.659,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"Kerosene","price":82.753,"vs_baseline":-0.691,"change":2.127,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"Kerosene","price":83.026,"vs_baseline":-0.364,"change":0.329,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"Kerosene","price":83.592,"vs_baseline":0.315,"change":0.682,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"Kerosene","price":84.154,"vs_baseline":0.99,"change":0.673,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"Kerosene","price":85.139,"vs_baseline":2.172,"change":1.17,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"Kerosene","price":87.232,"vs_baseline":4.684,"change":2.459,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"Kerosene","price":129.697,"vs_baseline":55.644,"change":48.68,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"Kerosene","price":153.419,"vs_baseline":84.112,"change":18.291,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"Kerosene","price":155.298,"vs_baseline":86.367,"change":1.225,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"Kerosene","price":163.926,"vs_baseline":96.72,"change":5.555,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"Kerosene","price":157.616,"vs_baseline":89.149,"change":-3.849,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"Kerosene","price":149.735,"vs_baseline":79.691,"change":-5.0,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"Kerosene","price":135.682,"vs_baseline":62.827,"change":-9.385,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"Kerosene","price":132.433,"vs_baseline":58.928,"change":-2.395,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"Kerosene","price":121.374,"vs_baseline":45.656,"change":-8.351,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"Kerosene","price":119.528,"vs_baseline":43.44,"change":-1.521,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"Kerosene","price":119.915,"vs_baseline":43.905,"change":0.324,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"Kerosene","price":115.1,"vs_baseline":38.127,"change":-4.015,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"Kerosene","price":112.966,"vs_baseline":35.565,"change":-1.854,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"Kerosene","price":103.575,"vs_baseline":24.296,"change":-8.313,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"Kerosene","price":106.238,"vs_baseline":27.491,"change":2.571,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"Kerosene","price":110.541,"vs_baseline":32.655,"change":4.05,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"Kerosene","price":119.666,"vs_baseline":43.606,"change":8.255,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"Kerosene","price":122.791,"vs_baseline":47.357,"change":2.612,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"Kerosene","price":120.573,"vs_baseline":44.695,"change":-1.806,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"RON 100","price":66.793,"vs_baseline":0.656,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"RON 100","price":67.362,"vs_baseline":1.513,"change":0.852,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"RON 100","price":66.235,"vs_baseline":-0.185,"change":-1.673,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"RON 100","price":65.805,"vs_baseline":-0.833,"change":-0.649,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"RON 100","price":67.731,"vs_baseline":2.069,"change":2.926,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"RON 100","price":66.595,"vs_baseline":0.357,"change":-1.677,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"RON 100","price":66.598,"vs_baseline":0.362,"change":0.005,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"RON 100","price":66.878,"vs_baseline":0.783,"change":0.419,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"RON 100","price":66.251,"vs_baseline":-0.162,"change":-0.937,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"RON 100","price":66.511,"vs_baseline":0.231,"change":0.393,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"RON 100","price":66.327,"vs_baseline":-0.047,"change":-0.277,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"RON 100","price":66.492,"vs_baseline":0.202,"change":0.249,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"RON 100","price":67.08,"vs_baseline":1.088,"change":0.885,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"RON 100","price":69.176,"vs_baseline":4.246,"change":3.124,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"RON 100","price":68.858,"vs_baseline":3.768,"change":-0.459,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"RON 100","price":68.704,"vs_baseline":3.535,"change":-0.224,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"RON 100","price":68.752,"vs_baseline":3.608,"change":0.07,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"RON 100","price":68.617,"vs_baseline":3.404,"change":-0.196,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"RON 100","price":67.749,"vs_baseline":2.096,"change":-1.265,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"RON 100","price":67.186,"vs_baseline":1.247,"change":-0.831,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"RON 100","price":66.739,"vs_baseline":0.575,"change":-0.664,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"RON 100","price":66.527,"vs_baseline":0.255,"change":-0.318,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"RON 100","price":66.275,"vs_baseline":-0.125,"change":-0.379,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"RON 100","price":66.332,"vs_baseline":-0.038,"change":0.087,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"RON 100","price":66.771,"vs_baseline":0.623,"change":0.661,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"RON 100","price":65.501,"vs_baseline":-1.292,"change":-1.903,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"RON 100","price":65.59,"vs_baseline":-1.157,"change":0.136,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"RON 100","price":65.753,"vs_baseline":-0.911,"change":0.249,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"RON 100","price":68.113,"vs_baseline":2.645,"change":3.589,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"RON 100","price":93.312,"vs_baseline":40.62,"change":36.996,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"RON 100","price":104.225,"vs_baseline":57.065,"change":11.695,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"RON 100","price":103.975,"vs_baseline":56.688,"change":-0.24,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"RON 100","price":106.288,"vs_baseline":60.173,"change":2.224,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"RON 100","price":99.175,"vs_baseline":49.455,"change":-6.692,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"RON 100","price":94.112,"vs_baseline":41.826,"change":-5.105,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"RON 100","price":91.012,"vs_baseline":37.154,"change":-3.294,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"RON 100","price":92.8,"vs_baseline":39.848,"change":1.964,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"RON 100","price":93.444,"vs_baseline":40.818,"change":0.694,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"RON 100","price":92.5,"vs_baseline":39.396,"change":-1.01,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"RON 100","price":92.85,"vs_baseline":39.923,"change":0.378,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"RON 100","price":88.956,"vs_baseline":34.055,"change":-4.194,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"RON 100","price":90.269,"vs_baseline":36.033,"change":1.475,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"RON 100","price":84.192,"vs_baseline":26.876,"change":-6.731,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"RON 100","price":84.006,"vs_baseline":26.596,"change":-0.221,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"RON 100","price":84.006,"vs_baseline":26.596,"change":-0.0,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"RON 100","price":86.888,"vs_baseline":30.938,"change":3.43,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"RON 100","price":92.1,"vs_baseline":38.793,"change":5.999,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"RON 100","price":89.862,"vs_baseline":35.421,"change":-2.429,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"RON 91","price":56.404,"vs_baseline":0.309,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"RON 91","price":56.391,"vs_baseline":0.286,"change":-0.023,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"RON 91","price":56.271,"vs_baseline":0.073,"change":-0.213,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"RON 91","price":55.918,"vs_baseline":-0.555,"change":-0.628,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"RON 91","price":57.363,"vs_baseline":2.014,"change":2.584,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"RON 91","price":56.642,"vs_baseline":0.733,"change":-1.256,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"RON 91","price":56.65,"vs_baseline":0.748,"change":0.014,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"RON 91","price":57.696,"vs_baseline":2.607,"change":1.845,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"RON 91","price":57.217,"vs_baseline":1.756,"change":-0.83,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"RON 91","price":56.873,"vs_baseline":1.144,"change":-0.601,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"RON 91","price":56.763,"vs_baseline":0.948,"change":-0.194,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"RON 91","price":56.657,"vs_baseline":0.76,"change":-0.186,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"RON 91","price":57.012,"vs_baseline":1.391,"change":0.626,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"RON 91","price":58.959,"vs_baseline":4.853,"change":3.415,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"RON 91","price":58.242,"vs_baseline":3.578,"change":-1.216,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"RON 91","price":58.065,"vs_baseline":3.264,"change":-0.304,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"RON 91","price":58.805,"vs_baseline":4.58,"change":1.275,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"RON 91","price":58.254,"vs_baseline":3.6,"change":-0.938,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"RON 91","price":57.306,"vs_baseline":1.914,"change":-1.627,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"RON 91","price":56.847,"vs_baseline":1.098,"change":-0.801,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"RON 91","price":56.318,"vs_baseline":0.157,"change":-0.931,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"RON 91","price":56.018,"vs_baseline":-0.378,"change":-0.534,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"RON 91","price":56.251,"vs_baseline":0.038,"change":0.417,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"RON 91","price":55.96,"vs_baseline":-0.48,"change":-0.518,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"RON 91","price":56.292,"vs_baseline":0.111,"change":0.594,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"RON 91","price":55.997,"vs_baseline":-0.414,"change":-0.524,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"RON 91","price":56.229,"vs_baseline":-0.002,"change":0.414,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"RON 91","price":55.865,"vs_baseline":-0.65,"change":-0.648,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"RON 91","price":57.227,"vs_baseline":1.774,"change":2.439,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"RON 91","price":84.151,"vs_baseline":49.654,"change":47.046,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"RON 91","price":93.612,"vs_baseline":66.481,"change":11.244,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"RON 91","price":93.871,"vs_baseline":66.941,"change":0.276,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"RON 91","price":96.016,"vs_baseline":70.755,"change":2.284,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"RON 91","price":88.652,"vs_baseline":57.66,"change":-7.669,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"RON 91","price":84.486,"vs_baseline":50.25,"change":-4.7,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"RON 91","price":82.878,"vs_baseline":47.391,"change":-1.903,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"RON 91","price":84.019,"vs_baseline":49.42,"change":1.377,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"RON 91","price":83.936,"vs_baseline":49.272,"change":-0.099,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"RON 91","price":84.768,"vs_baseline":50.752,"change":0.992,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"RON 91","price":85.185,"vs_baseline":51.493,"change":0.492,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"RON 91","price":79.475,"vs_baseline":41.34,"change":-6.702,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"RON 91","price":80.267,"vs_baseline":42.747,"change":0.996,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"RON 91","price":75.067,"vs_baseline":33.5,"change":-6.478,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"RON 91","price":74.816,"vs_baseline":33.053,"change":-0.335,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"RON 91","price":74.682,"vs_baseline":32.815,"change":-0.179,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"RON 91","price":77.312,"vs_baseline":37.493,"change":3.522,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"RON 91","price":82.9,"vs_baseline":47.429,"change":7.227,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"RON 91","price":80.615,"vs_baseline":43.366,"change":-2.756,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"RON 95","price":59.132,"vs_baseline":-0.967,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"RON 95","price":59.298,"vs_baseline":-0.689,"change":0.281,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"RON 95","price":59.082,"vs_baseline":-1.051,"change":-0.365,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"RON 95","price":58.926,"vs_baseline":-1.312,"change":-0.264,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"RON 95","price":60.465,"vs_baseline":1.266,"change":2.613,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"RON 95","price":59.768,"vs_baseline":0.098,"change":-1.154,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"RON 95","price":59.791,"vs_baseline":0.136,"change":0.038,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"RON 95","price":60.867,"vs_baseline":1.938,"change":1.799,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"RON 95","price":60.333,"vs_baseline":1.045,"change":-0.876,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"RON 95","price":60.145,"vs_baseline":0.73,"change":-0.312,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"RON 95","price":60.096,"vs_baseline":0.648,"change":-0.082,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"RON 95","price":59.969,"vs_baseline":0.435,"change":-0.211,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"RON 95","price":60.396,"vs_baseline":1.151,"change":0.712,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"RON 95","price":62.159,"vs_baseline":4.103,"change":2.919,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"RON 95","price":61.687,"vs_baseline":3.313,"change":-0.759,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"RON 95","price":61.518,"vs_baseline":3.029,"change":-0.274,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"RON 95","price":62.112,"vs_baseline":4.023,"change":0.965,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"RON 95","price":61.788,"vs_baseline":3.481,"change":-0.521,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"RON 95","price":60.814,"vs_baseline":1.849,"change":-1.576,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"RON 95","price":60.367,"vs_baseline":1.101,"change":-0.734,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"RON 95","price":59.816,"vs_baseline":0.178,"change":-0.913,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"RON 95","price":59.54,"vs_baseline":-0.283,"change":-0.461,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"RON 95","price":59.678,"vs_baseline":-0.052,"change":0.232,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"RON 95","price":59.398,"vs_baseline":-0.521,"change":-0.469,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"RON 95","price":59.735,"vs_baseline":0.042,"change":0.566,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"RON 95","price":59.475,"vs_baseline":-0.392,"change":-0.435,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"RON 95","price":59.725,"vs_baseline":0.026,"change":0.42,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"RON 95","price":59.408,"vs_baseline":-0.504,"change":-0.53,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"RON 95","price":60.715,"vs_baseline":1.684,"change":2.199,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"RON 95","price":87.846,"vs_baseline":47.123,"change":44.687,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"RON 95","price":97.606,"vs_baseline":63.469,"change":11.11,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"RON 95","price":98.24,"vs_baseline":64.53,"change":0.649,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"RON 95","price":100.115,"vs_baseline":67.67,"change":1.909,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"RON 95","price":92.456,"vs_baseline":54.843,"change":-7.651,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"RON 95","price":87.518,"vs_baseline":46.573,"change":-5.341,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"RON 95","price":85.736,"vs_baseline":43.589,"change":-2.036,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"RON 95","price":87.103,"vs_baseline":45.878,"change":1.594,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"RON 95","price":86.706,"vs_baseline":45.213,"change":-0.456,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"RON 95","price":87.66,"vs_baseline":46.81,"change":1.1,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"RON 95","price":87.695,"vs_baseline":46.869,"change":0.04,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"RON 95","price":82.511,"vs_baseline":38.188,"change":-5.911,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"RON 95","price":83.845,"vs_baseline":40.422,"change":1.616,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"RON 95","price":78.615,"vs_baseline":31.663,"change":-6.238,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"RON 95","price":78.053,"vs_baseline":30.722,"change":-0.715,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"RON 95","price":77.566,"vs_baseline":29.905,"change":-0.625,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"RON 95","price":80.28,"vs_baseline":34.45,"change":3.499,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"RON 95","price":85.892,"vs_baseline":43.851,"change":6.992,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"RON 95","price":83.553,"vs_baseline":39.932,"change":-2.724,"gap":7.0,"period":"shock"},{"date":"2025-07-08","fuel":"RON 97","price":64.49,"vs_baseline":-1.524,"change":null,"gap":null,"period":"pre-shock"},{"date":"2025-07-15","fuel":"RON 97","price":64.664,"vs_baseline":-1.258,"change":0.27,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-22","fuel":"RON 97","price":64.639,"vs_baseline":-1.297,"change":-0.04,"gap":7.0,"period":"pre-shock"},{"date":"2025-07-29","fuel":"RON 97","price":64.388,"vs_baseline":-1.68,"change":-0.388,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-05","fuel":"RON 97","price":66.044,"vs_baseline":0.849,"change":2.573,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-12","fuel":"RON 97","price":65.601,"vs_baseline":0.173,"change":-0.671,"gap":7.0,"period":"pre-shock"},{"date":"2025-08-19","fuel":"RON 97","price":65.837,"vs_baseline":0.533,"change":0.359,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-09","fuel":"RON 97","price":67.34,"vs_baseline":2.828,"change":2.283,"gap":21.0,"period":"pre-shock"},{"date":"2025-09-16","fuel":"RON 97","price":66.883,"vs_baseline":2.13,"change":-0.678,"gap":7.0,"period":"pre-shock"},{"date":"2025-09-30","fuel":"RON 97","price":66.937,"vs_baseline":2.212,"change":0.08,"gap":14.0,"period":"pre-shock"},{"date":"2025-10-07","fuel":"RON 97","price":65.746,"vs_baseline":0.394,"change":-1.778,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-14","fuel":"RON 97","price":65.774,"vs_baseline":0.436,"change":0.042,"gap":7.0,"period":"pre-shock"},{"date":"2025-10-28","fuel":"RON 97","price":66.129,"vs_baseline":0.978,"change":0.539,"gap":14.0,"period":"pre-shock"},{"date":"2025-11-18","fuel":"RON 97","price":67.615,"vs_baseline":3.247,"change":2.247,"gap":21.0,"period":"pre-shock"},{"date":"2025-11-25","fuel":"RON 97","price":66.857,"vs_baseline":2.09,"change":-1.12,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-02","fuel":"RON 97","price":66.446,"vs_baseline":1.463,"change":-0.614,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-09","fuel":"RON 97","price":67.21,"vs_baseline":2.629,"change":1.149,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-16","fuel":"RON 97","price":66.653,"vs_baseline":1.779,"change":-0.829,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-23","fuel":"RON 97","price":65.715,"vs_baseline":0.347,"change":-1.407,"gap":7.0,"period":"pre-shock"},{"date":"2025-12-30","fuel":"RON 97","price":65.165,"vs_baseline":-0.494,"change":-0.837,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-06","fuel":"RON 97","price":64.318,"vs_baseline":-1.786,"change":-1.299,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-13","fuel":"RON 97","price":64.091,"vs_baseline":-2.134,"change":-0.354,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-20","fuel":"RON 97","price":65.123,"vs_baseline":-0.558,"change":1.61,"gap":7.0,"period":"pre-shock"},{"date":"2026-01-27","fuel":"RON 97","price":65.184,"vs_baseline":-0.464,"change":0.094,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-03","fuel":"RON 97","price":65.512,"vs_baseline":0.036,"change":0.502,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-10","fuel":"RON 97","price":65.553,"vs_baseline":0.099,"change":0.063,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-17","fuel":"RON 97","price":66.421,"vs_baseline":1.425,"change":1.325,"gap":7.0,"period":"pre-shock"},{"date":"2026-02-24","fuel":"RON 97","price":65.879,"vs_baseline":0.596,"change":-0.817,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-03","fuel":"RON 97","price":66.143,"vs_baseline":1.0,"change":0.401,"gap":7.0,"period":"pre-shock"},{"date":"2026-03-17","fuel":"RON 97","price":92.464,"vs_baseline":41.192,"change":39.794,"gap":14.0,"period":"shock"},{"date":"2026-03-24","fuel":"RON 97","price":101.452,"vs_baseline":54.917,"change":9.721,"gap":7.0,"period":"shock"},{"date":"2026-03-31","fuel":"RON 97","price":102.48,"vs_baseline":56.486,"change":1.013,"gap":7.0,"period":"shock"},{"date":"2026-04-07","fuel":"RON 97","price":104.043,"vs_baseline":58.872,"change":1.525,"gap":7.0,"period":"shock"},{"date":"2026-04-14","fuel":"RON 97","price":97.443,"vs_baseline":48.795,"change":-6.343,"gap":7.0,"period":"shock"},{"date":"2026-04-21","fuel":"RON 97","price":92.695,"vs_baseline":41.545,"change":-4.873,"gap":7.0,"period":"shock"},{"date":"2026-04-28","fuel":"RON 97","price":92.637,"vs_baseline":41.455,"change":-0.063,"gap":7.0,"period":"shock"},{"date":"2026-05-05","fuel":"RON 97","price":92.956,"vs_baseline":41.944,"change":0.345,"gap":7.0,"period":"shock"},{"date":"2026-05-12","fuel":"RON 97","price":93.336,"vs_baseline":42.523,"change":0.408,"gap":7.0,"period":"shock"},{"date":"2026-05-19","fuel":"RON 97","price":94.251,"vs_baseline":43.92,"change":0.98,"gap":7.0,"period":"shock"},{"date":"2026-05-26","fuel":"RON 97","price":95.526,"vs_baseline":45.868,"change":1.353,"gap":7.0,"period":"shock"},{"date":"2026-06-09","fuel":"RON 97","price":89.631,"vs_baseline":36.866,"change":-6.171,"gap":14.0,"period":"shock"},{"date":"2026-06-16","fuel":"RON 97","price":91.107,"vs_baseline":39.12,"change":1.647,"gap":7.0,"period":"shock"},{"date":"2026-06-23","fuel":"RON 97","price":84.81,"vs_baseline":29.504,"change":-6.912,"gap":7.0,"period":"shock"},{"date":"2026-07-07","fuel":"RON 97","price":83.596,"vs_baseline":27.65,"change":-1.431,"gap":14.0,"period":"shock"},{"date":"2026-07-14","fuel":"RON 97","price":83.158,"vs_baseline":26.981,"change":-0.524,"gap":7.0,"period":"shock"},{"date":"2026-07-21","fuel":"RON 97","price":85.14,"vs_baseline":30.008,"change":2.384,"gap":7.0,"period":"shock"},{"date":"2026-07-28","fuel":"RON 97","price":90.67,"vs_baseline":38.452,"change":6.495,"gap":7.0,"period":"shock"},{"date":"2026-08-04","fuel":"RON 97","price":89.064,"vs_baseline":36.0,"change":-1.771,"gap":7.0,"period":"shock"}],"scorecard":[{"fuel":"Diesel","baseline":56.62,"latest_date":"2026-08-04","latest":90.85,"latest_pct":60.4,"peak_date":"2026-04-07","peak":148.25,"peak_pct":161.8},{"fuel":"Diesel Plus","baseline":63.79,"latest_date":"2026-08-04","latest":96.2,"latest_pct":50.8,"peak_date":"2026-04-07","peak":156.48,"peak_pct":145.3},{"fuel":"Kerosene","baseline":83.33,"latest_date":"2026-08-04","latest":120.57,"latest_pct":44.7,"peak_date":"2026-04-07","peak":163.93,"peak_pct":96.7},{"fuel":"RON 91","baseline":56.23,"latest_date":"2026-08-04","latest":80.61,"latest_pct":43.4,"peak_date":"2026-04-07","peak":96.02,"peak_pct":70.8},{"fuel":"RON 95","baseline":59.71,"latest_date":"2026-08-04","latest":83.55,"latest_pct":39.9,"peak_date":"2026-04-07","peak":100.11,"peak_pct":67.7},{"fuel":"RON 97","baseline":65.49,"latest_date":"2026-08-04","latest":89.06,"latest_pct":36.0,"peak_date":"2026-04-07","peak":104.04,"peak_pct":58.9},{"fuel":"RON 100","baseline":66.36,"latest_date":"2026-08-04","latest":89.86,"latest_pct":35.4,"peak_date":"2026-04-07","peak":106.29,"peak_pct":60.2}],"city_windows":[{"id":"all_cities_from_2026-03-17","label":"All 12 cities, since Mar 17, 2026"},{"id":"core_cities_full_history","label":"9 long-running cities, full history"}],"city":[{"window":"all_cities_from_2026-03-17","city":"Caloocan City","premium":-1.079,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Makati City","premium":0.808,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Manila City","premium":-0.802,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Marikina City","premium":-3.165,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Muntinlupa City","premium":0.693,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Navotas City","premium":1.269,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Parañaque City","premium":1.636,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Pasay City","premium":2.474,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Pasig City","premium":-1.738,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Quezon City","premium":-1.698,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Taguig City","premium":0.856,"n_weeks":19},{"window":"all_cities_from_2026-03-17","city":"Valenzuela City","premium":1.984,"n_weeks":19},{"window":"core_cities_full_history","city":"Caloocan City","premium":-1.653,"n_weeks":48},{"window":"core_cities_full_history","city":"Makati City","premium":0.838,"n_weeks":46},{"window":"core_cities_full_history","city":"Manila City","premium":-1.524,"n_weeks":48},{"window":"core_cities_full_history","city":"Muntinlupa City","premium":0.948,"n_weeks":48},{"window":"core_cities_full_history","city":"Parañaque City","premium":0.677,"n_weeks":48},{"window":"core_cities_full_history","city":"Pasay City","premium":3.29,"n_weeks":48},{"window":"core_cities_full_history","city":"Pasig City","premium":-1.4,"n_weeks":48},{"window":"core_cities_full_history","city":"Quezon City","premium":-2.217,"n_weeks":48},{"window":"core_cities_full_history","city":"Taguig City","premium":0.907,"n_weeks":48}],"new_cities":["Marikina City","Navotas City","Valenzuela City"],"brand_period":[{"brand":"Caltex","period":"calm","pct":4.633,"php":2.678,"n_weeks":29},{"brand":"Caltex","period":"shock","pct":4.117,"php":3.617,"n_weeks":19},{"brand":"Flying V","period":"calm","pct":-6.97,"php":-4.044,"n_weeks":29},{"brand":"Flying V","period":"shock","pct":-3.919,"php":-3.357,"n_weeks":18},{"brand":"Independent","period":"calm","pct":-6.057,"php":-3.54,"n_weeks":29},{"brand":"Independent","period":"shock","pct":-3.412,"php":-2.976,"n_weeks":19},{"brand":"PTT","period":"calm","pct":-5.113,"php":-3.162,"n_weeks":29},{"brand":"PTT","period":"shock","pct":-2.721,"php":-2.479,"n_weeks":19},{"brand":"Petron","period":"calm","pct":-3.506,"php":-2.148,"n_weeks":29},{"brand":"Petron","period":"shock","pct":-2.666,"php":-2.453,"n_weeks":19},{"brand":"Phoenix","period":"calm","pct":-1.039,"php":-0.629,"n_weeks":29},{"brand":"Phoenix","period":"shock","pct":1.393,"php":1.249,"n_weeks":19},{"brand":"Seaoil","period":"calm","pct":-4.289,"php":-2.603,"n_weeks":29},{"brand":"Seaoil","period":"shock","pct":-2.069,"php":-1.825,"n_weeks":19},{"brand":"Shell","period":"calm","pct":7.175,"php":4.31,"n_weeks":29},{"brand":"Shell","period":"shock","pct":4.34,"php":3.878,"n_weeks":19},{"brand":"Total","period":"calm","pct":4.555,"php":2.726,"n_weeks":29},{"brand":"Total","period":"shock","pct":3.035,"php":2.587,"n_weeks":19},{"brand":"Unioil","period":"calm","pct":0.647,"php":0.411,"n_weeks":29},{"brand":"Unioil","period":"shock","pct":-0.645,"php":-0.615,"n_weeks":19}],"month":[{"fuel":"Diesel","month":"2025-07","pct":0.024,"bulletins":4},{"fuel":"Diesel","month":"2025-08","pct":-0.408,"bulletins":3},{"fuel":"Diesel","month":"2025-09","pct":-0.687,"bulletins":3},{"fuel":"Diesel","month":"2025-10","pct":0.485,"bulletins":3},{"fuel":"Diesel","month":"2025-11","pct":6.185,"bulletins":2},{"fuel":"Diesel","month":"2025-12","pct":-1.365,"bulletins":5},{"fuel":"Diesel","month":"2026-01","pct":-2.454,"bulletins":4},{"fuel":"Diesel","month":"2026-02","pct":0.942,"bulletins":4},{"fuel":"Diesel","month":"2026-03","pct":83.602,"bulletins":4},{"fuel":"Diesel","month":"2026-04","pct":102.679,"bulletins":4},{"fuel":"Diesel","month":"2026-05","pct":46.696,"bulletins":4},{"fuel":"Diesel","month":"2026-06","pct":34.712,"bulletins":3},{"fuel":"Diesel","month":"2026-07","pct":44.561,"bulletins":4},{"fuel":"Diesel","month":"2026-08","pct":60.443,"bulletins":1},{"fuel":"Diesel Plus","month":"2025-07","pct":-0.782,"bulletins":4},{"fuel":"Diesel Plus","month":"2025-08","pct":-0.901,"bulletins":3},{"fuel":"Diesel Plus","month":"2025-09","pct":-1.791,"bulletins":3},{"fuel":"Diesel Plus","month":"2025-10","pct":0.097,"bulletins":3},{"fuel":"Diesel Plus","month":"2025-11","pct":5.49,"bulletins":2},{"fuel":"Diesel Plus","month":"2025-12","pct":-1.65,"bulletins":5},{"fuel":"Diesel Plus","month":"2026-01","pct":-2.629,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-02","pct":1.164,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-03","pct":74.436,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-04","pct":91.202,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-05","pct":38.981,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-06","pct":27.114,"bulletins":3},{"fuel":"Diesel Plus","month":"2026-07","pct":37.1,"bulletins":4},{"fuel":"Diesel Plus","month":"2026-08","pct":50.804,"bulletins":1},{"fuel":"Kerosene","month":"2025-07","pct":-9.996,"bulletins":4},{"fuel":"Kerosene","month":"2025-08","pct":-9.633,"bulletins":3},{"fuel":"Kerosene","month":"2025-09","pct":-8.329,"bulletins":3},{"fuel":"Kerosene","month":"2025-10","pct":-5.779,"bulletins":3},{"fuel":"Kerosene","month":"2025-11","pct":-0.978,"bulletins":2},{"fuel":"Kerosene","month":"2025-12","pct":-3.974,"bulletins":5},{"fuel":"Kerosene","month":"2026-01","pct":-3.118,"bulletins":4},{"fuel":"Kerosene","month":"2026-02","pct":0.778,"bulletins":4},{"fuel":"Kerosene","month":"2026-03","pct":57.702,"bulletins":4},{"fuel":"Kerosene","month":"2026-04","pct":82.097,"bulletins":4},{"fuel":"Kerosene","month":"2026-05","pct":47.982,"bulletins":4},{"fuel":"Kerosene","month":"2026-06","pct":32.663,"bulletins":3},{"fuel":"Kerosene","month":"2026-07","pct":37.777,"bulletins":4},{"fuel":"Kerosene","month":"2026-08","pct":44.695,"bulletins":1},{"fuel":"RON 100","month":"2025-07","pct":0.288,"bulletins":4},{"fuel":"RON 100","month":"2025-08","pct":0.929,"bulletins":3},{"fuel":"RON 100","month":"2025-09","pct":0.284,"bulletins":3},{"fuel":"RON 100","month":"2025-10","pct":0.415,"bulletins":3},{"fuel":"RON 100","month":"2025-11","pct":4.007,"bulletins":2},{"fuel":"RON 100","month":"2025-12","pct":2.778,"bulletins":5},{"fuel":"RON 100","month":"2026-01","pct":0.167,"bulletins":4},{"fuel":"RON 100","month":"2026-02","pct":-0.684,"bulletins":4},{"fuel":"RON 100","month":"2026-03","pct":39.255,"bulletins":4},{"fuel":"RON 100","month":"2026-04","pct":47.152,"bulletins":4},{"fuel":"RON 100","month":"2026-05","pct":39.996,"bulletins":4},{"fuel":"RON 100","month":"2026-06","pct":32.322,"bulletins":3},{"fuel":"RON 100","month":"2026-07","pct":30.731,"bulletins":4},{"fuel":"RON 100","month":"2026-08","pct":35.421,"bulletins":1},{"fuel":"RON 91","month":"2025-07","pct":0.029,"bulletins":4},{"fuel":"RON 91","month":"2025-08","pct":1.165,"bulletins":3},{"fuel":"RON 91","month":"2025-09","pct":1.835,"bulletins":3},{"fuel":"RON 91","month":"2025-10","pct":1.033,"bulletins":3},{"fuel":"RON 91","month":"2025-11","pct":4.216,"bulletins":2},{"fuel":"RON 91","month":"2025-12","pct":2.891,"bulletins":5},{"fuel":"RON 91","month":"2026-01","pct":-0.166,"bulletins":4},{"fuel":"RON 91","month":"2026-02","pct":-0.238,"bulletins":4},{"fuel":"RON 91","month":"2026-03","pct":46.213,"bulletins":4},{"fuel":"RON 91","month":"2026-04","pct":56.514,"bulletins":4},{"fuel":"RON 91","month":"2026-05","pct":50.234,"bulletins":4},{"fuel":"RON 91","month":"2026-06","pct":39.196,"bulletins":3},{"fuel":"RON 91","month":"2026-07","pct":37.698,"bulletins":4},{"fuel":"RON 91","month":"2026-08","pct":43.366,"bulletins":1},{"fuel":"RON 95","month":"2025-07","pct":-1.005,"bulletins":4},{"fuel":"RON 95","month":"2025-08","pct":0.5,"bulletins":3},{"fuel":"RON 95","month":"2025-09","pct":1.238,"bulletins":3},{"fuel":"RON 95","month":"2025-10","pct":0.745,"bulletins":3},{"fuel":"RON 95","month":"2025-11","pct":3.708,"bulletins":2},{"fuel":"RON 95","month":"2025-12","pct":2.697,"bulletins":5},{"fuel":"RON 95","month":"2026-01","pct":-0.169,"bulletins":4},{"fuel":"RON 95","month":"2026-02","pct":-0.207,"bulletins":4},{"fuel":"RON 95","month":"2026-03","pct":44.201,"bulletins":4},{"fuel":"RON 95","month":"2026-04","pct":53.169,"bulletins":4},{"fuel":"RON 95","month":"2026-05","pct":46.193,"bulletins":4},{"fuel":"RON 95","month":"2026-06","pct":36.758,"bulletins":3},{"fuel":"RON 95","month":"2026-07","pct":34.732,"bulletins":4},{"fuel":"RON 95","month":"2026-08","pct":39.932,"bulletins":1},{"fuel":"RON 97","month":"2025-07","pct":-1.44,"bulletins":4},{"fuel":"RON 97","month":"2025-08","pct":0.518,"bulletins":3},{"fuel":"RON 97","month":"2025-09","pct":2.39,"bulletins":3},{"fuel":"RON 97","month":"2025-10","pct":0.603,"bulletins":3},{"fuel":"RON 97","month":"2025-11","pct":2.669,"bulletins":2},{"fuel":"RON 97","month":"2025-12","pct":1.145,"bulletins":5},{"fuel":"RON 97","month":"2026-01","pct":-1.236,"bulletins":4},{"fuel":"RON 97","month":"2026-02","pct":0.539,"bulletins":4},{"fuel":"RON 97","month":"2026-03","pct":38.398,"bulletins":4},{"fuel":"RON 97","month":"2026-04","pct":47.667,"bulletins":4},{"fuel":"RON 97","month":"2026-05","pct":43.564,"bulletins":4},{"fuel":"RON 97","month":"2026-06","pct":35.163,"bulletins":3},{"fuel":"RON 97","month":"2026-07","pct":30.773,"bulletins":4},{"fuel":"RON 97","month":"2026-08","pct":36.0,"bulletins":1}],"insights":["Diesel went from a pre-shock baseline of ₱56.6 per liter to a peak of ₱148.2 on Apr 7, 2026 (+162% vs baseline) and was ₱90.8 (+60%) on Aug 4, 2026.","Diesel-family fuels and kerosene peaked 97% to 162% above baseline; gasoline grades peaked 59% to 71% above. On the latest bulletin, gasoline was 35% to 43% above baseline and diesel 60%.","Where you buy matters little: cities range from −3.2% (Marikina City) to +2.5% (Pasay City) against the same-week NCR average, roughly ₱1 to ₱3 per liter.","Who you buy from matters more: Shell prices +6.1% against the market and Flying V −5.8%. Brand gaps behave like fixed peso amounts, not percentages: Shell sits about ₱7 per liter above independent stations in both calm and shock weeks, even though the average market price rose from ₱59 to ₱89."],"limits":["Metro Manila (NCR) only, so &ldquo;region&rdquo; here means NCR city. Regional bulletins are not ingested yet.","9 weekly bulletins are missing, including the one right before the price jump (Mar 10, 2026), so the first step of the jump is not visible. Some week-over-week changes therefore span 2 to 3 weeks (the orange bars).","Prices are midpoints of DOE-reported ranges, not individual pump prices, and &ldquo;Independent&rdquo; is a mixed group of unbranded stations.","The data shows what changed, not why. News coverage linked the March 2026 surge to the Middle East conflict, but nothing here tests causes."],"links":{"brief":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro/blob/main/docs/stakeholder_brief.pdf","insights_nb":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro/blob/main/notebooks/insights.ipynb","segments_nb":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro/blob/main/notebooks/segmentation_and_kpis.ipynb","kpis":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro/blob/main/docs/KPI_DEFINITIONS.md","repo":"https://github.com/credough/dep-data-engineering-open-track-aaron-celindro"}}</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("dashboard-data").textContent);
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var COLORS = {"Diesel":"#c44e52","Diesel Plus":"#dd8452","Kerosene":"#8172b3","RON 91":"#55a868","RON 95":"#4c72b0","RON 97":"#937860","RON 100":"#8c8c8c"};
+  var BLUE = "#4c72b0", RED = "#c44e52", GREY = "#9aa3ad", MS_DAY = 864e5;
+  var hasPlotly = typeof Plotly !== "undefined";
+  var state = { fuel: "Diesel", trend: "price", brand: "pct", city: D.city_windows[0].id };
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function nice(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2] + ", " + p[0]; }
+  function shift(iso, days) { return new Date(Date.parse(iso) + days * MS_DAY).toISOString().slice(0, 10); }
+  function signed(x, d) { d = d == null ? 1 : d; return (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(d); }
+  function peso(x, d) { return "\u20B1" + x.toFixed(d == null ? 2 : d); }
+  function tone(x) { return x > 0 ? "up" : "down"; }
+  function merge(a, b) {
+    var out = Object.assign({}, a);
+    Object.keys(b).forEach(function (k) {
+      var bothObj = b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object";
+      out[k] = bothObj ? merge(a[k], b[k]) : b[k];
+    });
+    return out;
+  }
+  function theme() {
+    var cs = getComputedStyle(document.documentElement);
+    function g(n) { return cs.getPropertyValue(n).trim(); }
+    return { text: g("--text"), muted: g("--muted"), grid: g("--grid"), shock: g("--shock"), mid: g("--heat-mid") };
+  }
+  function layout(extra) {
+    var t = theme();
+    var base = {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", color: t.text, size: 12 },
+      margin: { l: 58, r: 14, t: 10, b: 46 }, hovermode: "closest",
+      xaxis: { gridcolor: t.grid, linecolor: t.grid, zerolinecolor: t.grid, automargin: true },
+      yaxis: { gridcolor: t.grid, linecolor: t.grid, zerolinecolor: t.muted, automargin: true },
+      legend: { orientation: "h", y: -0.2, x: 0 }
+    };
+    return merge(base, extra || {});
+  }
+  var CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines"] };
+  function draw(id, data, lay) { if (hasPlotly) Plotly.react($(id), data, layout(lay), CONFIG); }
+
+  // ---------- data indexes ----------
+  var byFuel = {}, score = {};
+  D.fuels.forEach(function (f) { byFuel[f] = D.weekly.filter(function (r) { return r.fuel === f; }); });
+  D.scorecard.forEach(function (r) { score[r.fuel] = r; });
+
+  // ---------- header, notes, footer ----------
+  function renderStatic() {
+    var m = D.meta;
+    $("chips").innerHTML =
+      "<li>Latest bulletin: " + nice(m.latest_bulletin) + "</li>" +
+      "<li>" + m.n_bulletins + " weekly bulletins, " + nice(m.first_bulletin) + " to " + nice(m.latest_bulletin) + "</li>" +
+      "<li>Metro Manila (NCR)</li>";
+    $("baseline-n").textContent = m.baseline_bulletins;
+    $("baseline-range").textContent = nice(m.baseline_from) + " to " + nice(m.baseline_to);
+    $("footer-range").textContent = m.n_bulletins + " bulletins, " + nice(m.first_bulletin) + " to " + nice(m.latest_bulletin);
+    $("repo-link").href = D.links.repo;
+    $("takeaway-list").innerHTML = D.insights.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    $("limit-list").innerHTML = D.limits.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    $("link-list").innerHTML = [
+      ["One-page stakeholder brief (PDF)", D.links.brief], ["Insights notebook", D.links.insights_nb],
+      ["Segmentation and KPI notebook", D.links.segments_nb], ["KPI definitions", D.links.kpis], ["Source code on GitHub", D.links.repo]
+    ].map(function (l) { return '<li><a href="' + l[1] + '">' + l[0] + "</a></li>"; }).join("");
+  }
+
+  // ---------- controls ----------
+  function buildFuelSelector() {
+    $("fuel-seg").innerHTML = D.fuels.map(function (f) {
+      return '<button type="button" data-value="' + f + '" aria-pressed="' + (f === state.fuel) + '">' + f + "</button>";
+    }).join("");
+  }
+  function buildCitySelector() {
+    $("city-seg").innerHTML = D.city_windows.map(function (w) {
+      return '<button type="button" data-value="' + w.id + '" aria-pressed="' + (w.id === state.city) + '">' + w.label + "</button>";
+    }).join("");
+  }
+  function bindSeg(id, key, onChange) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-value]");
+      if (!b) return;
+      state[key] = b.dataset.value;
+      Array.prototype.forEach.call($(id).querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b); });
+      onChange();
+    });
+  }
+  function setFuel(f) {
+    state.fuel = f;
+    Array.prototype.forEach.call($("fuel-seg").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x.dataset.value === f); });
+    renderKpis(); renderScorecard(); renderTrend(); renderChange();
+  }
+
+  // ---------- KPI cards and scorecard ----------
+  function setKpi(n, label, value, sub, cls) {
+    $("k" + n + "-label").textContent = label;
+    var v = $("k" + n + "-value"); v.textContent = value; v.className = "kpi-value" + (cls ? " " + cls : "");
+    $("k" + n + "-sub").textContent = sub;
+  }
+  function renderKpis() {
+    var s = score[state.fuel], rows = byFuel[state.fuel];
+    var last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    setKpi(1, state.fuel + ": latest price per liter", peso(s.latest), nice(s.latest_date) + " \u00B7 pre-shock baseline " + peso(s.baseline));
+    setKpi(2, "Above the pre-shock baseline", signed(s.latest_pct) + "%", "Peak " + signed(s.peak_pct, 0) + "% on " + nice(s.peak_date), tone(s.latest_pct));
+    var weekly = last.gap === 7;
+    setKpi(3, weekly ? "Change vs previous week" : "Change vs previous bulletin (" + last.gap + " days)",
+           signed(last.change) + "%", "vs the " + nice(prev.date) + " bulletin" + (weekly ? "" : " (bulletins missing in between)"), tone(last.change));
+  }
+  function renderScorecard() {
+    $("score-body").innerHTML = D.scorecard.map(function (r) {
+      return '<tr class="' + (r.fuel === state.fuel ? "on" : "") + '"><td><button type="button" class="link" data-fuel="' + r.fuel + '">' +
+        '<span class="dot" style="background:' + COLORS[r.fuel] + '"></span>' + r.fuel + "</button></td>" +
+        "<td>" + peso(r.baseline) + "</td><td>" + peso(r.latest) + '</td><td class="' + tone(r.latest_pct) + '">' + signed(r.latest_pct) + "%</td>" +
+        "<td>" + peso(r.peak) + "</td><td>" + signed(r.peak_pct, 0) + "%</td><td>" + nice(r.peak_date) + "</td></tr>";
+    }).join("");
+  }
+
+  // ---------- charts ----------
+  function renderTrend() {
+    var t = theme(), isPrice = state.trend === "price";
+    var traces = D.fuels.map(function (f, i) {
+      var sel = f === state.fuel, rows = byFuel[f];
+      return { type: "scatter", mode: "lines+markers", name: f, legendrank: i,
+        x: rows.map(function (r) { return r.date; }), y: rows.map(function (r) { return isPrice ? r.price : r.vs_baseline; }),
+        line: { color: COLORS[f], width: sel ? 3.6 : 1.5 }, marker: { size: sel ? 6 : 3 }, opacity: sel ? 1 : 0.5,
+        hovertemplate: "<b>" + f + "</b><br>%{x|%b %-d, %Y}<br>" + (isPrice ? "\u20B1%{y:.2f} per liter" : "%{y:+.1f}% vs baseline") + "<extra></extra>" };
+    });
+    traces.sort(function (a, b) { return (a.name === state.fuel) - (b.name === state.fuel); }); // selected fuel drawn last, on top
+    var x0 = shift(D.meta.shock_first_bulletin, -3), x1 = shift(D.meta.latest_bulletin, 3);
+    draw("chart-trend", traces, {
+      shapes: [{ type: "rect", xref: "x", yref: "paper", x0: x0, x1: x1, y0: 0, y1: 1, fillcolor: t.shock, line: { width: 0 }, layer: "below" }],
+      annotations: [{ xref: "x", yref: "paper", x: x0, y: 1, xanchor: "left", yanchor: "top", xshift: 6, yshift: -4,
+                      text: "Price shock period", showarrow: false, font: { size: 11, color: t.muted } }],
+      yaxis: { title: { text: isPrice ? "Average price (\u20B1 per liter)" : "% above pre-shock baseline" },
+               ticksuffix: isPrice ? "" : "%", rangemode: isPrice ? "tozero" : "normal" },
+      xaxis: { range: [shift(D.meta.first_bulletin, -6), x1] }
+    });
+  }
+
+  function renderChange() {
+    $("change-title").textContent = "How fast is the price of " + state.fuel + " changing?";
+    var rows = byFuel[state.fuel].filter(function (r) { return r.change !== null; });
+    function mk(arr, name, color) {
+      return { type: "bar", name: name, x: arr.map(function (r) { return r.date; }), y: arr.map(function (r) { return r.change; }),
+        customdata: arr.map(function (r) { return r.gap; }), marker: { color: color }, width: 4.4 * MS_DAY,
+        hovertemplate: state.fuel + "<br>%{x|%b %-d, %Y}<br>%{y:+.1f}% vs the bulletin %{customdata} days earlier<extra></extra>" };
+    }
+    draw("chart-change", [
+      mk(rows.filter(function (r) { return r.gap === 7; }), "vs. bulletin 7 days earlier", BLUE),
+      mk(rows.filter(function (r) { return r.gap !== 7; }), "vs. bulletin 2\u20133 weeks earlier (missing weeks)", "#dd8452")
+    ], { barmode: "overlay", yaxis: { title: { text: "% change" }, ticksuffix: "%" },
+         xaxis: { range: [shift(D.meta.first_bulletin, -6), shift(D.meta.latest_bulletin, 6)] } });
+  }
+
+  function renderBrand() {
+    var pct = state.brand === "pct", key = pct ? "pct" : "php";
+    var brands = Array.from(new Set(D.brand_period.map(function (r) { return r.brand; })));
+    function get(b, p) { return D.brand_period.filter(function (r) { return r.brand === b && r.period === p; })[0]; }
+    brands.sort(function (a, b) { return get(b, "calm")[key] - get(a, "calm")[key]; });
+    function mk(period, label, color) {
+      return { type: "bar", orientation: "h", name: label, y: brands, x: brands.map(function (b) { return get(b, period)[key]; }),
+        customdata: brands.map(function (b) { return get(b, period).n_weeks; }), marker: { color: color },
+        hovertemplate: "<b>%{y}</b><br>" + label.split(" (")[0] + ": " + (pct ? "%{x:+.1f}%" : "\u20B1%{x:+.2f} per liter") + "<br>%{customdata} bulletins<extra></extra>" };
+    }
+    draw("chart-brand", [
+      mk("calm", "Calm weeks (market avg " + peso(D.meta.market_price_calm, 0) + "/L)", BLUE),
+      mk("shock", "Shock weeks (market avg " + peso(D.meta.market_price_shock, 0) + "/L)", RED)
+    ], { barmode: "group", margin: { l: 90 }, yaxis: { autorange: "reversed" },
+         xaxis: { title: { text: pct ? "% vs the market average" : "\u20B1 per liter vs the market average" },
+                  ticksuffix: pct ? "%" : "" } });
+    $("brand-note").textContent = pct
+      ? "Market average = the average of all brands in the same city, week and fuel. In percent, brand gaps shrank during the shock: the same peso difference is a smaller share of a higher price."
+      : "Market average = the average of all brands in the same city, week and fuel. In pesos, brand gaps barely moved even though the average market price rose by about half. Switch back to Percent to compare.";
+  }
+
+  function renderCity() {
+    var wide = state.city === D.city_windows[0].id;
+    var rows = D.city.filter(function (r) { return r.window === state.city; }).sort(function (a, b) { return a.premium - b.premium; });
+    var isNew = function (c) { return wide && D.new_cities.indexOf(c) >= 0; };
+    var vals = rows.map(function (r) { return r.premium; });
+    draw("chart-city", [{
+      type: "bar", orientation: "h", y: rows.map(function (r) { return r.city + (isNew(r.city) ? " *" : ""); }), x: vals,
+      marker: { color: rows.map(function (r) { return isNew(r.city) ? GREY : (r.premium > 0 ? RED : BLUE); }) },
+      text: vals.map(function (v) { return signed(v) + "%"; }), textposition: "outside", cliponaxis: false,
+      customdata: rows.map(function (r) { return r.n_weeks; }),
+      hovertemplate: "<b>%{y}</b><br>%{x:+.2f}% vs the NCR average<br>%{customdata} bulletins<extra></extra>"
+    }], { margin: { l: 110, r: 30 }, showlegend: false,
+          xaxis: { title: { text: "% vs the NCR average" }, ticksuffix: "%",
+                   range: [Math.min.apply(null, vals) - 0.9, Math.max.apply(null, vals) + 0.9] } });
+    var fresh = rows.filter(function (r) { return isNew(r.city); });
+    var def = "NCR average = the average of the cities in the same week and fuel. ";
+    $("city-note").textContent = wide && fresh.length
+      ? def + "* " + fresh.map(function (r) { return r.city.replace(" City", ""); }).join(", ") + " only have " + fresh[0].n_weeks + " bulletins of history (grey bars), so their positions are tentative. Gaps of 1\u20133% are roughly \u20B11\u20133 per liter."
+      : def + "The 9 long-running cities across every bulletin. Gaps of 1\u20133% are roughly \u20B11\u20133 per liter.";
+  }
+
+  function renderHeat() {
+    var months = Array.from(new Set(D.month.map(function (r) { return r.month; }))).sort();
+    function cell(f, m) { return D.month.filter(function (r) { return r.fuel === f && r.month === m; })[0]; }
+    var z = D.fuels.map(function (f) { return months.map(function (m) { var c = cell(f, m); return c ? c.pct : null; }); });
+    var n = D.fuels.map(function (f) { return months.map(function (m) { var c = cell(f, m); return c ? c.bulletins : 0; }); });
+    var labels = months.map(function (m, i) {
+      var p = m.split("-").map(Number);
+      return MONTHS[p[1] - 1] + " " + String(p[0]).slice(2) + "<br>(n=" + n[0][i] + ")";
+    });
+    var t = theme();
+    var hi = Math.max.apply(null, [].concat.apply([], z).filter(function (v) { return v !== null; })), lo = -25;
+    draw("chart-heat", [{
+      type: "heatmap", z: z, x: labels, y: D.fuels, customdata: n, zmin: lo, zmax: hi, xgap: 2, ygap: 2,
+      colorscale: [[0, "#2b6cb0"], [-lo / (hi - lo), t.mid], [1, "#b2182b"]],
+      texttemplate: "%{z:.0f}", textfont: { size: 10.5 },
+      colorbar: { title: { text: "% above baseline", side: "right" }, thickness: 12, len: 0.9 },
+      hovertemplate: "%{y}<br>%{x}<br>%{z:.0f}% above baseline<br>%{customdata} bulletin(s) in the month<extra></extra>"
+    }], { margin: { l: 84, r: 8, b: 56 }, yaxis: { autorange: "reversed", showgrid: false }, xaxis: { showgrid: false, tickfont: { size: 11 } } });
+  }
+
+  function renderCharts() { renderTrend(); renderChange(); renderBrand(); renderCity(); renderHeat(); }
+
+  // ---------- go ----------
+  renderStatic(); buildFuelSelector(); buildCitySelector();
+  renderKpis(); renderScorecard();
+  if (!hasPlotly) {
+    Array.prototype.forEach.call(document.querySelectorAll(".chart"), function (c) {
+      c.innerHTML = '<p class="chart-error">The charts could not load. The numbers above and the takeaways below still work.</p>';
+    });
+  } else {
+    renderCharts();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCharts);
+  }
+  $("fuel-seg").addEventListener("click", function (e) { var b = e.target.closest("button[data-value]"); if (b) setFuel(b.dataset.value); });
+  $("score-body").addEventListener("click", function (e) { var b = e.target.closest("button[data-fuel]"); if (b) setFuel(b.dataset.fuel); });
+  bindSeg("trend-seg", "trend", renderTrend);
+  bindSeg("brand-seg", "brand", renderBrand);
+  bindSeg("city-seg", "city", renderCity);
+})();
+</script>
 </body>
 </html>
